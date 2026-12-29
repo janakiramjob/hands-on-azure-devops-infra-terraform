@@ -51,7 +51,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   location                = azurerm_resource_group.aks.location
   resource_group_name     = azurerm_resource_group.aks.name
   dns_prefix              = var.cluster_name
-  private_cluster_enabled = true
+  private_cluster_enabled = false
 
   default_node_pool {
     name                        = "systempool"
@@ -84,6 +84,12 @@ resource "azurerm_kubernetes_cluster" "aks" {
 }
 
 
+# Add this directly below the closing brace of azurerm_kubernetes_cluster.aks
+resource "azurerm_role_assignment" "aks_subnet_network_contributor" {
+  scope                = azurerm_subnet.aks_nodes.id
+  role_definition_name = "Network Contributor"
+  principal_id         = azurerm_kubernetes_cluster.aks.identity[0].principal_id
+}
 # Network Security Group for the private AKS node subnet
 resource "azurerm_network_security_group" "aks_nodes" {
   name                = "nsg-${var.cluster_name}-nodes"
